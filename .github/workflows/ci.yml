@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+    # closed only cancels the pull request's run (see concurrency); the jobs skip it.
+    types: [opened, synchronize, reopened, closed]
     branches: [main]
     # No check reads these, so a pull request that only touches them skips CI. Pushes to main always run.
     paths-ignore:
@@ -11,13 +13,16 @@ on:
       - "README.md"
       - "CHANGELOG.md"
 
-# A new push to a pull request cancels its previous run. Each run on main has its own group, so it always finishes.
+# The runners are few, so only the newest run of a pull request or of main is worth finishing. A new push to a pull request
+# cancels its previous run, closing or merging it cancels its last one, and a new push to main cancels the run of the commit
+# before it.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
+    if: github.event.action != 'closed'
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","home-ci-bm"]') }}
     strategy:
       matrix:
