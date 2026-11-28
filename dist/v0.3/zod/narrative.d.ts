@@ -950,6 +950,143 @@ export declare const AnachronySchema: z.ZodEffects<z.ZodObject<{
     confidence?: number | undefined;
     reach?: string | undefined;
 }>;
+export declare const RecapLineSchema: z.ZodEffects<z.ZodObject<{
+    text: z.ZodString;
+    at: z.ZodString;
+    visibility: z.ZodOptional<z.ZodEnum<["public", "author"]>>;
+    basis: z.ZodEnum<["asserted", "inferred"]>;
+    evidence: z.ZodEffects<z.ZodArray<z.ZodString, "many">, string[], string[]>;
+    quote: z.ZodOptional<z.ZodString>;
+    confidence: z.ZodOptional<z.ZodNumber>;
+    status: z.ZodOptional<z.ZodEnum<["verified", "doubtful", "review"]>>;
+    verified_by: z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodEnum<["producer", "author"]>, "many">, ("author" | "producer")[], ("author" | "producer")[]>>;
+}, "strict", z.ZodTypeAny, {
+    at: string;
+    text: string;
+    basis: "asserted" | "inferred";
+    evidence: string[];
+    status?: "verified" | "doubtful" | "review" | undefined;
+    quote?: string | undefined;
+    verified_by?: ("author" | "producer")[] | undefined;
+    visibility?: "public" | "author" | undefined;
+    confidence?: number | undefined;
+}, {
+    at: string;
+    text: string;
+    basis: "asserted" | "inferred";
+    evidence: string[];
+    status?: "verified" | "doubtful" | "review" | undefined;
+    quote?: string | undefined;
+    verified_by?: ("author" | "producer")[] | undefined;
+    visibility?: "public" | "author" | undefined;
+    confidence?: number | undefined;
+}>, {
+    at: string;
+    text: string;
+    basis: "asserted" | "inferred";
+    evidence: string[];
+    status?: "verified" | "doubtful" | "review" | undefined;
+    quote?: string | undefined;
+    verified_by?: ("author" | "producer")[] | undefined;
+    visibility?: "public" | "author" | undefined;
+    confidence?: number | undefined;
+}, {
+    at: string;
+    text: string;
+    basis: "asserted" | "inferred";
+    evidence: string[];
+    status?: "verified" | "doubtful" | "review" | undefined;
+    quote?: string | undefined;
+    verified_by?: ("author" | "producer")[] | undefined;
+    visibility?: "public" | "author" | undefined;
+    confidence?: number | undefined;
+}>;
+export declare const RecapSchema: z.ZodObject<{
+    id: z.ZodString;
+    chapter: z.ZodString;
+    lines: z.ZodArray<z.ZodEffects<z.ZodObject<{
+        text: z.ZodString;
+        at: z.ZodString;
+        visibility: z.ZodOptional<z.ZodEnum<["public", "author"]>>;
+        basis: z.ZodEnum<["asserted", "inferred"]>;
+        evidence: z.ZodEffects<z.ZodArray<z.ZodString, "many">, string[], string[]>;
+        quote: z.ZodOptional<z.ZodString>;
+        confidence: z.ZodOptional<z.ZodNumber>;
+        status: z.ZodOptional<z.ZodEnum<["verified", "doubtful", "review"]>>;
+        verified_by: z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodEnum<["producer", "author"]>, "many">, ("author" | "producer")[], ("author" | "producer")[]>>;
+    }, "strict", z.ZodTypeAny, {
+        at: string;
+        text: string;
+        basis: "asserted" | "inferred";
+        evidence: string[];
+        status?: "verified" | "doubtful" | "review" | undefined;
+        quote?: string | undefined;
+        verified_by?: ("author" | "producer")[] | undefined;
+        visibility?: "public" | "author" | undefined;
+        confidence?: number | undefined;
+    }, {
+        at: string;
+        text: string;
+        basis: "asserted" | "inferred";
+        evidence: string[];
+        status?: "verified" | "doubtful" | "review" | undefined;
+        quote?: string | undefined;
+        verified_by?: ("author" | "producer")[] | undefined;
+        visibility?: "public" | "author" | undefined;
+        confidence?: number | undefined;
+    }>, {
+        at: string;
+        text: string;
+        basis: "asserted" | "inferred";
+        evidence: string[];
+        status?: "verified" | "doubtful" | "review" | undefined;
+        quote?: string | undefined;
+        verified_by?: ("author" | "producer")[] | undefined;
+        visibility?: "public" | "author" | undefined;
+        confidence?: number | undefined;
+    }, {
+        at: string;
+        text: string;
+        basis: "asserted" | "inferred";
+        evidence: string[];
+        status?: "verified" | "doubtful" | "review" | undefined;
+        quote?: string | undefined;
+        verified_by?: ("author" | "producer")[] | undefined;
+        visibility?: "public" | "author" | undefined;
+        confidence?: number | undefined;
+    }>, "many">;
+    visibility: z.ZodOptional<z.ZodEnum<["public", "author"]>>;
+}, "strict", z.ZodTypeAny, {
+    id: string;
+    chapter: string;
+    lines: {
+        at: string;
+        text: string;
+        basis: "asserted" | "inferred";
+        evidence: string[];
+        status?: "verified" | "doubtful" | "review" | undefined;
+        quote?: string | undefined;
+        verified_by?: ("author" | "producer")[] | undefined;
+        visibility?: "public" | "author" | undefined;
+        confidence?: number | undefined;
+    }[];
+    visibility?: "public" | "author" | undefined;
+}, {
+    id: string;
+    chapter: string;
+    lines: {
+        at: string;
+        text: string;
+        basis: "asserted" | "inferred";
+        evidence: string[];
+        status?: "verified" | "doubtful" | "review" | undefined;
+        quote?: string | undefined;
+        verified_by?: ("author" | "producer")[] | undefined;
+        visibility?: "public" | "author" | undefined;
+        confidence?: number | undefined;
+    }[];
+    visibility?: "public" | "author" | undefined;
+}>;
 export declare const TruthSchema: z.ZodEffects<z.ZodObject<{
     id: z.ZodString;
     text: z.ZodString;
@@ -2138,6 +2275,92 @@ export declare const NarrativeLayerSchema: z.ZodObject<{
         confidence?: number | undefined;
         reach?: string | undefined;
     }>, "many">>;
+    recaps: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        chapter: z.ZodString;
+        lines: z.ZodArray<z.ZodEffects<z.ZodObject<{
+            text: z.ZodString;
+            at: z.ZodString;
+            visibility: z.ZodOptional<z.ZodEnum<["public", "author"]>>;
+            basis: z.ZodEnum<["asserted", "inferred"]>;
+            evidence: z.ZodEffects<z.ZodArray<z.ZodString, "many">, string[], string[]>;
+            quote: z.ZodOptional<z.ZodString>;
+            confidence: z.ZodOptional<z.ZodNumber>;
+            status: z.ZodOptional<z.ZodEnum<["verified", "doubtful", "review"]>>;
+            verified_by: z.ZodOptional<z.ZodEffects<z.ZodArray<z.ZodEnum<["producer", "author"]>, "many">, ("author" | "producer")[], ("author" | "producer")[]>>;
+        }, "strict", z.ZodTypeAny, {
+            at: string;
+            text: string;
+            basis: "asserted" | "inferred";
+            evidence: string[];
+            status?: "verified" | "doubtful" | "review" | undefined;
+            quote?: string | undefined;
+            verified_by?: ("author" | "producer")[] | undefined;
+            visibility?: "public" | "author" | undefined;
+            confidence?: number | undefined;
+        }, {
+            at: string;
+            text: string;
+            basis: "asserted" | "inferred";
+            evidence: string[];
+            status?: "verified" | "doubtful" | "review" | undefined;
+            quote?: string | undefined;
+            verified_by?: ("author" | "producer")[] | undefined;
+            visibility?: "public" | "author" | undefined;
+            confidence?: number | undefined;
+        }>, {
+            at: string;
+            text: string;
+            basis: "asserted" | "inferred";
+            evidence: string[];
+            status?: "verified" | "doubtful" | "review" | undefined;
+            quote?: string | undefined;
+            verified_by?: ("author" | "producer")[] | undefined;
+            visibility?: "public" | "author" | undefined;
+            confidence?: number | undefined;
+        }, {
+            at: string;
+            text: string;
+            basis: "asserted" | "inferred";
+            evidence: string[];
+            status?: "verified" | "doubtful" | "review" | undefined;
+            quote?: string | undefined;
+            verified_by?: ("author" | "producer")[] | undefined;
+            visibility?: "public" | "author" | undefined;
+            confidence?: number | undefined;
+        }>, "many">;
+        visibility: z.ZodOptional<z.ZodEnum<["public", "author"]>>;
+    }, "strict", z.ZodTypeAny, {
+        id: string;
+        chapter: string;
+        lines: {
+            at: string;
+            text: string;
+            basis: "asserted" | "inferred";
+            evidence: string[];
+            status?: "verified" | "doubtful" | "review" | undefined;
+            quote?: string | undefined;
+            verified_by?: ("author" | "producer")[] | undefined;
+            visibility?: "public" | "author" | undefined;
+            confidence?: number | undefined;
+        }[];
+        visibility?: "public" | "author" | undefined;
+    }, {
+        id: string;
+        chapter: string;
+        lines: {
+            at: string;
+            text: string;
+            basis: "asserted" | "inferred";
+            evidence: string[];
+            status?: "verified" | "doubtful" | "review" | undefined;
+            quote?: string | undefined;
+            verified_by?: ("author" | "producer")[] | undefined;
+            visibility?: "public" | "author" | undefined;
+            confidence?: number | undefined;
+        }[];
+        visibility?: "public" | "author" | undefined;
+    }>, "many">>;
     truths: z.ZodOptional<z.ZodArray<z.ZodEffects<z.ZodObject<{
         id: z.ZodString;
         text: z.ZodString;
@@ -2684,6 +2907,22 @@ export declare const NarrativeLayerSchema: z.ZodObject<{
         confidence?: number | undefined;
         reach?: string | undefined;
     }[] | undefined;
+    recaps?: {
+        id: string;
+        chapter: string;
+        lines: {
+            at: string;
+            text: string;
+            basis: "asserted" | "inferred";
+            evidence: string[];
+            status?: "verified" | "doubtful" | "review" | undefined;
+            quote?: string | undefined;
+            verified_by?: ("author" | "producer")[] | undefined;
+            visibility?: "public" | "author" | undefined;
+            confidence?: number | undefined;
+        }[];
+        visibility?: "public" | "author" | undefined;
+    }[] | undefined;
     truths?: {
         id: string;
         text: string;
@@ -2900,6 +3139,22 @@ export declare const NarrativeLayerSchema: z.ZodObject<{
         confidence?: number | undefined;
         reach?: string | undefined;
     }[] | undefined;
+    recaps?: {
+        id: string;
+        chapter: string;
+        lines: {
+            at: string;
+            text: string;
+            basis: "asserted" | "inferred";
+            evidence: string[];
+            status?: "verified" | "doubtful" | "review" | undefined;
+            quote?: string | undefined;
+            verified_by?: ("author" | "producer")[] | undefined;
+            visibility?: "public" | "author" | undefined;
+            confidence?: number | undefined;
+        }[];
+        visibility?: "public" | "author" | undefined;
+    }[] | undefined;
     truths?: {
         id: string;
         text: string;
@@ -2972,6 +3227,8 @@ export type Focalization = z.infer<typeof FocalizationSchema>;
 export type Setting = z.infer<typeof SettingSchema>;
 export type SettingSummary = z.infer<typeof SettingSummarySchema>;
 export type Anachrony = z.infer<typeof AnachronySchema>;
+export type Recap = z.infer<typeof RecapSchema>;
+export type RecapLine = z.infer<typeof RecapLineSchema>;
 export type Truth = z.infer<typeof TruthSchema>;
 export type Knowledge = z.infer<typeof KnowledgeSchema>;
 export type StoryEvent = z.infer<typeof StoryEventSchema>;

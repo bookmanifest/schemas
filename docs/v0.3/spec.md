@@ -237,7 +237,7 @@ Text of the book or of the reader, names, search terms, URLs, referrers, share t
 
 ## 6. Narrative layer
 
-The narrative layer describes **how a book is told**: where its scenes begin and end and how much story time they cover, who perceives each passage, the frame each passage is told in (where, when, in whose voice, how), where it jumps back or forward in story time, which few revelations matter and who knows them, which events the book comes back to, and which events it tells more than once. It is optional and sits beside the manifest: a book without a narrative layer is complete.
+The narrative layer describes **how a book is told**: where its scenes begin and end and how much story time they cover, who perceives each passage, the frame each passage is told in (where, when, in whose voice, how), where it jumps back or forward in story time, which few revelations matter and who knows them, which events the book comes back to, which events it tells more than once, and what happens in each chapter. It is optional and sits beside the manifest: a book without a narrative layer is complete.
 
 Schemas: [`v0.3/json-schema/narrative/`](../../v0.3/json-schema/narrative/). Example: [`narrative-layer-valid.json`](../../v0.3/examples/narrative/narrative-layer-valid.json) (Cervantes, *Don Quijote*, part I, chapters 1–20, public domain).
 
@@ -252,7 +252,7 @@ A narrative layer is a JSON document, separate from the manifest, bound to **one
 | `manifest_version` | yes | The manifest version every address resolves against. |
 | `language` | yes | ISO 639-1 language of every text field. |
 | `generated_at`, `generator` | no | When and by which program (name and version only, no personal data). |
-| `entities`, `scenes`, `focalization`, `setting`, `anachronies`, `truths`, `knowledge`, `events`, `coreference`, `findings` | no | The pieces. Any subset may be present. |
+| `entities`, `scenes`, `focalization`, `setting`, `anachronies`, `truths`, `knowledge`, `events`, `coreference`, `recaps`, `findings` | no | The pieces. Any subset may be present. |
 
 Manifests are immutable and closed (`additionalProperties: false`), so the layer points at the manifest, not the other way round. A new manifest version needs a new layer; a layer may be produced, corrected or withdrawn without touching the manifest.
 
@@ -415,7 +415,17 @@ This is an operational reading of Barthes' distinction, chosen because it can be
 
 **Two or more paragraphs that tell the same story event**: `tellings` (at least two, each with `at` and an optional `teller`), and optionally the `event` they tell. In the example the raised swords of don Quijote and the Biscayan are told three times: as it happens (`capitulo-08#p-050`), in the narrator's recapitulation (`capitulo-09#p-001`), and as a picture in the found manuscript (`capitulo-09#p-010`).
 
-#### 6.5.11. Findings ([`finding.json`](../../v0.3/json-schema/narrative/finding.json))
+#### 6.5.11. Chapter recaps ([`recap.json`](../../v0.3/json-schema/narrative/recap.json))
+
+**What happens in one chapter, in a few lines**, for a reader at the chapter's end or coming back to the book: `id` (`rc-NNN`), `chapter` (the chapter's slug), a `visibility`, and `lines` (one to eight). Each line is one self-contained sentence in the book's language, `text` (at most 500 characters), with `at` and its own support and visibility:
+
+- `at` is a paragraph of the recap's chapter, the latest the line cites. A reader is shown the line once past it.
+- `evidence` MAY cite earlier chapters (an earlier event this chapter picks up) and MUST NOT cite a paragraph after `at`.
+- **A recap is written only from its chapter and the chapters before it.** A line MUST NOT say, or let a reader infer, what a later chapter does with an event: not "this will matter", and not a choice of lines made because a later chapter comes back to them. An earlier event this chapter picks up is fine: the reader has read both.
+
+The example carries no recap.
+
+#### 6.5.12. Findings ([`finding.json`](../../v0.3/json-schema/narrative/finding.json))
 
 What the author may not know about their own book: `continuity`, `absence`, `voice_balance`, `reading_vs_story_order` or `open_question`, with `text`, `evidence` and optional `refs` to other items. **Always `visibility: "author"`.** A finding describes and never judges.
 
@@ -430,6 +440,7 @@ Public items are shown to a reader only once that reader has passed the item's *
 | Focalization span | `start` | only if its focalizer is already shown; `end` only once passed |
 | Setting span | `start` | `place` only if already shown; `end` only once passed |
 | Anachrony | `start` | `reach` with the span; `end` only once passed. A prolepsis has no other gate: it is text the reader is reading |
+| Recap line | its `at` | a recap shows only its public lines already passed, and is left out while none is |
 | Truth | `revealed_at` | only subjects already shown |
 | Knowledge link | the latest of its `revealed_at`, its `since` and its truth's `revealed_at` | only if its knower is already shown |
 | A knowledge link's `until` | the later of `until.at` and `until.revealed_at` | with its link; before that, left out entirely |
@@ -447,12 +458,12 @@ The reference implementation of the projection and the cut is [`v0.3/narrative/s
 A layer is valid when it passes the JSON Schema **and** these semantic rules, which a schema cannot express ([`validateNarrativeLayer`](../../v0.3/narrative/semantics.ts)):
 
 1. Ids are unique across the layer.
-2. Every reference resolves: places (of scenes, scene settings and setting spans), cast, focalizers, knowers, subjects, truths, events, tellers, `continues`, finding `refs`.
+2. Every reference resolves: places (of scenes, scene settings and setting spans), cast, focalizers, knowers, subjects, truths, events, tellers, `continues`, a recap's `chapter`, finding `refs`.
 3. Kinds match: a `place` is an entity of kind `place`; cast and focalizers are characters; knowers and tellers are characters or organisations.
 4. Every address exists in the manifest version.
 5. Ranges do not end before they start; a knowledge link's `until.at` comes after its `since`; scenes do not overlap; focalization spans do not overlap; setting spans do not overlap; anachronies do not overlap.
 6. `revealed_at` (truths, knowledge links and their `until`) does not come before the earliest evidence.
-7. Clues come before the truth's `revealed_at`; pickups come after the event's `at`; a scene `continues` one that ends before it starts.
+7. Clues come before the truth's `revealed_at`; pickups come after the event's `at`; a scene `continues` one that ends before it starts; a recap line's `at` is in its recap's chapter, and its evidence does not come after its `at`.
 8. No public item references a non-public item.
 
 Rules that compare addresses in different chapters need the manifest's chapter order. Without it, a validator MUST skip those comparisons rather than guess.

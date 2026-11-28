@@ -270,6 +270,10 @@ export type Anachrony = Support & {
  */
 export type ParagraphAddress7 = string;
 /**
+ * One self-contained sentence in the book's language about what happens in the chapter. `at` is a paragraph of the chapter, the latest the line cites: a reader is shown the line once past it. Evidence may cite earlier chapters (an earlier event this chapter picks up), never a paragraph after `at`.
+ */
+export type RecapLine = Support;
+/**
  * One of the few revelations that matter in the book: a fact the reader does not know at first and learns at a precise point. A book has a handful, not hundreds. `evidence` cites the paragraphs of the reveal.
  */
 export type KeyTruth = Support & {
@@ -585,7 +589,7 @@ export type EntityId4 = string;
 export type AddressList3 = [ParagraphAddress1, ...ParagraphAddress1[]];
 
 /**
- * An optional document that describes how one manifest version of a book is told: scenes and their story duration, focalization, setting, anachronies, key truths and who knows them, event salience and event coreference, plus findings private to the author. It sits beside the manifest and does not change it: a book without a narrative layer is complete. Every address in it is resolved against the manifest version it names. Every piece is optional; the producer may stay silent but may not guess.
+ * An optional document that describes how one manifest version of a book is told: scenes and their story duration, focalization, setting, anachronies, key truths and who knows them, event salience and event coreference, chapter recaps, plus findings private to the author. It sits beside the manifest and does not change it: a book without a narrative layer is complete. Every address in it is resolved against the manifest version it names. Every piece is optional; the producer may stay silent but may not guess.
  */
 export interface NarrativeLayer {
   /**
@@ -627,6 +631,10 @@ export interface NarrativeLayer {
    * @maxItems 20000
    */
   anachronies?: Anachrony[];
+  /**
+   * @maxItems 5000
+   */
+  recaps?: ChapterRecap[];
   /**
    * @maxItems 200
    */
@@ -699,6 +707,34 @@ export interface Support {
    * @maxItems 2
    */
   verified_by?: ['producer' | 'author'] | ['producer' | 'author', 'producer' | 'author'];
+  [k: string]: unknown;
+}
+/**
+ * What happens in one chapter, in a few lines a reader can be shown at the chapter's end or on coming back to the book. Written only from that chapter and the chapters before it: a line never says what a later chapter does with an event. Each line cites its paragraphs and has its own support and visibility.
+ */
+export interface ChapterRecap {
+  id: string;
+  /**
+   * Slug of the chapter the recap is about.
+   */
+  chapter: string;
+  /**
+   * @minItems 1
+   * @maxItems 8
+   */
+  lines:
+    | [RecapLine]
+    | [RecapLine, RecapLine]
+    | [RecapLine, RecapLine, RecapLine]
+    | [RecapLine, RecapLine, RecapLine, RecapLine]
+    | [RecapLine, RecapLine, RecapLine, RecapLine, RecapLine]
+    | [RecapLine, RecapLine, RecapLine, RecapLine, RecapLine, RecapLine]
+    | [RecapLine, RecapLine, RecapLine, RecapLine, RecapLine, RecapLine, RecapLine]
+    | [RecapLine, RecapLine, RecapLine, RecapLine, RecapLine, RecapLine, RecapLine, RecapLine];
+  /**
+   * Who may see the item. `public`: may be published with the book and shown to readers by spoiler-safe features, gated by the item's reveal position. `author`: private to the author, never published. Absent means `author` (fail closed).
+   */
+  visibility?: 'public' | 'author';
   [k: string]: unknown;
 }
 /**

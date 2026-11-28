@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bookmanifest.org/schemas/v0.3/narrative/recap.json",
+  "title": "Chapter recap",
+  "description": "What happens in one chapter, in a few lines a reader can be shown at the chapter's end or on coming back to the book. Written only from that chapter and the chapters before it: a line never says what a later chapter does with an event. Each line cites its paragraphs and has its own support and visibility.",
+  "type": "object",
+  "required": ["id", "chapter", "lines"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^rc-[0-9]{3,}$" },
+    "chapter": { "description": "Slug of the chapter the recap is about.", "type": "string", "minLength": 1, "maxLength": 200 },
+    "lines": { "type": "array", "items": { "$ref": "#/$defs/line" }, "minItems": 1, "maxItems": 8 },
+    "visibility": { "$ref": "common.json#/$defs/visibility" }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "line": {
+      "title": "Recap line",
+      "description": "One self-contained sentence in the book's language about what happens in the chapter. `at` is a paragraph of the chapter, the latest the line cites: a reader is shown the line once past it. Evidence may cite earlier chapters (an earlier event this chapter picks up), never a paragraph after `at`.",
+      "type": "object",
+      "required": ["text", "at"],
+      "allOf": [{ "$ref": "common.json#/$defs/support" }],
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "at": { "$ref": "../validators/paragraph-address.json" },
+        "visibility": { "$ref": "common.json#/$defs/visibility" }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

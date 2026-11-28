@@ -10,6 +10,8 @@ import type {
   Setting,
   SettingSummary,
   Anachrony,
+  Recap,
+  RecapLine,
   Truth,
   Knowledge,
   StoryEvent,
@@ -38,6 +40,8 @@ export interface SemanticIssue {
     | 'continues_not_earlier'
     | 'public_references_private'
     | 'duplicate_telling'
+    | 'line_outside_chapter'
+    | 'evidence_after_line'
   path: string
   message: string
 }
@@ -93,6 +97,7 @@ export function validateNarrativeLayer(layer: NarrativeLayer, order?: ReadingOrd
     ['focalization', layer.focalization],
     ['setting', layer.setting],
     ['anachronies', layer.anachronies],
+    ['recaps', layer.recaps],
     ['truths', layer.truths],
     ['knowledge', layer.knowledge],
     ['events', layer.events],
@@ -211,6 +216,19 @@ export function validateNarrativeLayer(layer: NarrativeLayer, order?: ReadingOrd
   layer.anachronies?.forEach((an: Anachrony, i) => checkRange(an.start, an.end, `anachronies[${i}]`))
   if (layer.anachronies) checkNoOverlap(layer.anachronies, 'anachronies')
 
+  // A recap line is at a paragraph of its recap's chapter, and cites nothing after it.
+  layer.recaps?.forEach((r: Recap, i) => {
+    if (order && !order.chapters.includes(r.chapter)) add('unknown_reference', `recaps[${i}].chapter`, `Unknown chapter ${r.chapter}`)
+    r.lines.forEach((l: RecapLine, j) => {
+      const path = `recaps[${i}].lines[${j}]`
+      if (parseAddress(l.at).chapter !== r.chapter) add('line_outside_chapter', `${path}.at`, `${l.at} is not in chapter ${r.chapter}`)
+      l.evidence.forEach((e, k) => {
+        const c = cmp(e, l.at)
+        if (c !== null && c > 0) add('evidence_after_line', `${path}.evidence[${k}]`, `Evidence ${e} comes after the line's paragraph ${l.at}`)
+      })
+    })
+  })
+
   layer.truths?.forEach((t: Truth, i) => {
     const path = `truths[${i}]`
     checkRevealAfterEvidence(t, path)
@@ -276,6 +294,7 @@ export function publicProjection(layer: NarrativeLayer): NarrativeLayer {
     focalization: keep(layer.focalization),
     setting: keep(layer.setting),
     anachronies: keep(layer.anachronies),
+    recaps: keep(layer.recaps?.map((r) => ({ ...r, lines: r.lines.filter(isPublic) })).filter((r) => r.lines.length > 0)),
     truths: keep(layer.truths),
     knowledge: keep(layer.knowledge),
     events: keep(layer.events),
@@ -308,6 +327,7 @@ export type SpoilerSafeView = Pick<NarrativeLayer, 'narrative_layer' | 'book_id'
   focalization?: Cited<Focalization>[]
   setting?: Cited<Setting>[]
   anachronies?: Cited<Anachrony>[]
+  recaps?: Array<Omit<Recap, 'lines'> & { lines: Cited<RecapLine>[] }>
   truths?: Cited<Truth>[]
   knowledge?: KnowledgeView[]
   events?: Array<Omit<Cited<StoryEvent>, 'salience'> & { salience?: StoryEvent['salience'] }>
@@ -318,6 +338,7 @@ export type SpoilerSafeView = Pick<NarrativeLayer, 'narrative_layer' | 'book_id'
  * The spoiler-safe cut of a public layer for a reader at `position`: only what that reader may know, and no
  * address after `position` anywhere in it. Gates (docs/v0.3/spec.md, «Spoiler-safe use»): an entity
  * at its revealed_at (each alias at its own); a scene, a focalization span, a setting span and an anachrony at their start; a
+ * recap line at its `at` (a recap with only its passed public lines); a
  * truth at its revealed_at; a knowledge link at the latest of its revealed_at, its since and its truth's
  * revealed_at, and its until only once both until.at and until.revealed_at are passed; a story event at `at`, with only the pickups already passed and its salience only once the first
  * pickup is passed; a coreference once its second telling is passed. In every item shown, quotes are dropped and
@@ -393,6 +414,10 @@ export function spoilerSafeCut(layer: NarrativeLayer, position: string, order: R
       if (out.end !== undefined && !passed(out.end)) delete out.end
       return out
     })
+  // A recap line once the reader has passed its paragraph; a recap with none of its lines passed is left out.
+  const recaps = pub.recaps
+    ?.map((r) => ({ ...r, lines: r.lines.filter((l) => passed(l.at)).map((l) => cite(l)) }))
+    .filter((r) => r.lines.length > 0)
   const knowledge = pub.knowledge
     ?.filter(
       (k) =>
@@ -432,13 +457,14 @@ export function spoilerSafeCut(layer: NarrativeLayer, position: string, order: R
     focalization: _f,
     setting: _st,
     anachronies: _an,
+    recaps: _rc,
     truths: _t,
     knowledge: _k,
     events: _ev,
     coreference: _c,
     ...header
   } = pub
-  const cut: SpoilerSafeView = { ...header, entities, scenes, focalization, setting, anachronies, truths, knowledge, events, coreference }
+  const cut: SpoilerSafeView = { ...header, entities, scenes, focalization, setting, anachronies, recaps, truths, knowledge, events, coreference }
   for (const key of Object.keys(cut) as Array<keyof SpoilerSafeView>) {
     const value = cut[key]
     if (value === undefined || (Array.isArray(value) && value.length === 0)) delete cut[key]

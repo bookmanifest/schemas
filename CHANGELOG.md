@@ -5,6 +5,19 @@ All notable changes to the Book Manifest Schemas package will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.10] - 2026-11-28
+
+The narrative layer gains an optional **recaps** piece: what happens in each chapter, in a few lines, for a reader at the chapter's end or coming back to the book. Additive: every 0.3.9 layer is still valid, and `narrative_layer` stays `"0.3"`.
+
+### Added
+
+- **Chapter recaps** (`recaps`, up to 5000, schema [`v0.3/json-schema/narrative/recap.json`](v0.3/json-schema/narrative/recap.json)): `id` (`rc-NNN`), `chapter` (its slug), an optional visibility and `lines` (1–8). Each line is `text` (1–500 characters), `at` (a paragraph of the chapter, the latest the line cites), a support and a visibility. A recap is written only from its chapter and earlier ones.
+- Zod: `RecapSchema`, `RecapLineSchema` and their types; `NarrativeLayerSchema` accepts the piece.
+- Semantics: a line's `at` must be in its recap's chapter (`line_outside_chapter`), its evidence must not come after its `at` (`evidence_after_line`, compared across chapters only with the reading order), and the chapter must be in the reading order (`unknown_reference`); ids go through `duplicate_id`. `publicProjection` keeps public recaps with their public lines only, and drops a recap left with none. `spoilerSafeCut` shows a line once its `at` is passed, with the quote dropped and evidence cut, and leaves out a recap with no line passed.
+- A finding's `refs` may name a recap (`rc-NNN`).
+- Tests: the schema in JSON Schema and Zod (including `verified_by` on a line), the semantic rules, the projection and the cut.
+- Docs: spec section 6.5.11 «Chapter recaps» (findings renumbered to 6.5.12), the §6 intro and the 6.1 table, the gates table in 6.6 and rules 2 and 7 in 6.7; a producer-guide row; a rationale row.
+
 ## [0.3.9] - 2026-11-28
 
 The `interaction` event gains an optional **`fragment`**: the part of a paragraph the reader acted on, as positions. Additive:

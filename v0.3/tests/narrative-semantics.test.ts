@@ -45,6 +45,21 @@ const anachrony = (over: Partial<Anachrony> = {}): Anachrony => ({
 })
 const withAnachronies = (...spans: Anachrony[]): NarrativeLayer => ({ ...fresh(), anachronies: spans })
 
+// Recaps for tests only: the example carries none.
+type Recap = NonNullable<NarrativeLayer['recaps']>[number]
+type RecapLine = Recap['lines'][number]
+const recapLine = (over: Partial<RecapLine> = {}): RecapLine => ({
+  text: 'Don Quijote arremete contra los molinos, que toma por gigantes.',
+  at: 'capitulo-08#p-004',
+  basis: 'asserted',
+  evidence: ['capitulo-08#p-002', 'capitulo-08#p-004'],
+  status: 'verified',
+  visibility: 'public',
+  ...over
+})
+const recap = (over: Partial<Recap> = {}): Recap => ({ id: 'rc-001', chapter: 'capitulo-08', lines: [recapLine()], visibility: 'public', ...over })
+const withRecaps = (...recaps: Recap[]): NarrativeLayer => ({ ...fresh(), recaps })
+
 describe('address order', () => {
   it('orders within a chapter by paragraph number and across chapters by manifest order', () => {
     expect(compareAddresses('capitulo-08#p-002', 'capitulo-08#p-010')).toBeLessThan(0)
@@ -172,6 +187,31 @@ describe('anachronies: semantic rules', () => {
   })
 })
 
+describe('chapter recaps: semantic rules', () => {
+  it('a recap whose lines are in its chapter and cite nothing after them has no issues', () => {
+    const thread = recapLine({ at: 'capitulo-08#p-013', evidence: ['capitulo-07#p-010', 'capitulo-08#p-013'] })
+    expect(codes(withRecaps(recap({ lines: [recapLine(), thread] })))).toEqual([])
+  })
+
+  const cases: Array<[string, NarrativeLayer, string, string]> = [
+    ['a line at a paragraph of another chapter', withRecaps(recap({ lines: [recapLine({ at: 'capitulo-07#p-010', evidence: ['capitulo-07#p-010'] })] })), 'line_outside_chapter', 'recaps[0].lines[0].at'],
+    ['a line citing a paragraph after it', withRecaps(recap({ lines: [recapLine({ evidence: ['capitulo-08#p-004', 'capitulo-08#p-005'] })] })), 'evidence_after_line', 'recaps[0].lines[0].evidence[1]'],
+    ['a line citing a later chapter', withRecaps(recap({ lines: [recapLine({ evidence: ['capitulo-08#p-004', 'capitulo-09#p-001'] })] })), 'evidence_after_line', 'recaps[0].lines[0].evidence[1]'],
+    ['a recap of an unknown chapter', withRecaps(recap({ chapter: 'capitulo-99', lines: [recapLine({ at: 'capitulo-99#p-001', evidence: ['capitulo-99#p-001'] })] })), 'unknown_reference', 'recaps[0].chapter'],
+    ['two recaps with the same id', withRecaps(recap(), recap()), 'duplicate_id', 'recaps[1].id']
+  ]
+  for (const [name, layer, code, path] of cases) {
+    it(`reports ${code}: ${name}`, () => {
+      expect(validateNarrativeLayer(layer, order).map((i) => [i.code, i.path])).toContainEqual([code, path])
+    })
+  }
+
+  it('a line citing a later chapter is compared only with the reading order', () => {
+    const layer = withRecaps(recap({ lines: [recapLine({ evidence: ['capitulo-08#p-004', 'capitulo-09#p-001'] })] }))
+    expect(validateNarrativeLayer(layer).map((i) => i.code)).not.toContain('evidence_after_line')
+  })
+})
+
 describe('until on a knowledge link: semantic rules', () => {
   it('a link that stops after it starts has no issues, and since before_text has nothing to compare', () => {
     const layer = fresh()
@@ -240,6 +280,13 @@ describe('public projection', () => {
     expect(publicProjection(layer).anachronies).toEqual([anachrony()])
     delete layer.anachronies![0].visibility
     expect('anachronies' in publicProjection(layer)).toBe(false)
+  })
+
+  it('keeps public recaps with their public lines only, and drops a recap left with none', () => {
+    const hidden = recapLine({ text: 'Privado.', visibility: 'author' })
+    const layer = withRecaps(recap({ lines: [recapLine(), hidden] }), recap({ id: 'rc-002', chapter: 'capitulo-09', lines: [recapLine({ at: 'capitulo-09#p-001', evidence: ['capitulo-09#p-001'], visibility: 'author' })] }), recap({ id: 'rc-003', visibility: 'author' }))
+    expect(publicProjection(layer).recaps).toEqual([recap()])
+    expect('recaps' in publicProjection(withRecaps(recap({ visibility: 'author' })))).toBe(false)
   })
 
   it('leaves no dangling reference', () => {
@@ -367,6 +414,16 @@ describe('spoiler-safe cut', () => {
     expect(after.end).toBe('capitulo-07#p-013')
     expect(after.evidence).toEqual(['capitulo-07#p-012', 'capitulo-07#p-013'])
     expect('quote' in after).toBe(false)
+  })
+
+  it('shows a recap line once its paragraph is passed, without its quote', () => {
+    const late = recapLine({ text: 'Luego.', at: 'capitulo-08#p-013', evidence: ['capitulo-08#p-013'], basis: 'inferred', quote: 'x' })
+    const layer = withRecaps(recap({ lines: [recapLine(), late] }))
+    expect(spoilerSafeCut(layer, 'capitulo-08#p-003', order).recaps).toBeUndefined()
+    expect(spoilerSafeCut(layer, 'capitulo-08#p-004', order).recaps![0].lines.map((l) => l.text)).toEqual([recapLine().text])
+    const all = spoilerSafeCut(layer, 'capitulo-08#p-013', order).recaps![0].lines
+    expect(all.map((l) => l.at)).toEqual(['capitulo-08#p-004', 'capitulo-08#p-013'])
+    expect(all.every((l) => !('quote' in l))).toBe(true)
   })
 
   it('shows a prolepsis like an analepsis: no gate beyond its start', () => {

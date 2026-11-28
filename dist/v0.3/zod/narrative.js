@@ -190,6 +190,23 @@ export const AnachronySchema = z
 })
     .strict()
     .superRefine(checkSupport);
+export const RecapLineSchema = z
+    .object({
+    ...supportShape,
+    text: z.string().min(1).max(500),
+    at: paragraphAddressSchema,
+    visibility: VisibilitySchema.optional()
+})
+    .strict()
+    .superRefine(checkSupport);
+export const RecapSchema = z
+    .object({
+    id: localId('rc'),
+    chapter: z.string().min(1).max(200),
+    lines: z.array(RecapLineSchema).min(1).max(8),
+    visibility: VisibilitySchema.optional()
+})
+    .strict();
 export const TruthSchema = z
     .object({
     ...supportShape,
@@ -274,7 +291,7 @@ export const FindingSchema = z
     kind: z.enum(['continuity', 'absence', 'voice_balance', 'reading_vs_story_order', 'open_question']),
     text: z.string().min(1).max(2000),
     refs: z
-        .array(z.string().regex(/^(e:[a-z0-9]+(?:-[a-z0-9]+)*|(s|fz|st|an|t|k|ev|co)-[0-9]{3,})$/))
+        .array(z.string().regex(/^(e:[a-z0-9]+(?:-[a-z0-9]+)*|(s|fz|st|an|t|k|ev|co|rc)-[0-9]{3,})$/))
         .refine((items) => new Set(items).size === items.length, { message: 'Refs must be unique' })
         .optional(),
     evidence: addressList,
@@ -295,6 +312,7 @@ export const NarrativeLayerSchema = z
     focalization: z.array(FocalizationSchema).max(50000).optional(),
     setting: z.array(SettingSchema).max(50000).optional(),
     anachronies: z.array(AnachronySchema).max(20000).optional(),
+    recaps: z.array(RecapSchema).max(5000).optional(),
     truths: z.array(TruthSchema).max(200).optional(),
     knowledge: z.array(KnowledgeSchema).max(5000).optional(),
     events: z.array(StoryEventSchema).max(20000).optional(),
