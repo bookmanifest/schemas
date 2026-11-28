@@ -257,6 +257,58 @@ describe('anachronies (v0.3)', () => {
   })
 })
 
+describe('chapter recaps (v0.3)', () => {
+  const line = { text: 'Don Quijote toma la venta por un castillo.', at: 'capitulo-08#p-002', basis: 'asserted', evidence: ['capitulo-08#p-002'], status: 'verified', visibility: 'public' }
+  const withRecap = (recap: Record<string, unknown>) => {
+    const layer = readJson('./v0.3/examples/narrative/narrative-layer-valid.json')
+    layer.recaps = [{ id: 'rc-001', chapter: 'capitulo-08', lines: [line], visibility: 'public', ...recap }]
+    return layer
+  }
+  const keywords = () => (validate.errors ?? []).map((e) => e.keyword)
+
+  const accepted: Array<[string, Record<string, unknown>]> = [
+    ['one line', {}],
+    ['no visibility and a line with every support field', { visibility: undefined, lines: [{ ...line, basis: 'inferred', quote: 'molinos', confidence: 0.7, verified_by: ['producer'] }] }],
+    ['eight lines', { lines: Array.from({ length: 8 }, () => line) }]
+  ]
+  for (const [name, recap] of accepted) {
+    it(`accepts a recap with ${name}`, () => {
+      const layer = withRecap(recap)
+      if (recap.visibility === undefined) delete layer.recaps[0].visibility
+      expect(validate(layer), JSON.stringify(validate.errors, null, 2)).toBe(true)
+      expect(NarrativeLayerSchema.safeParse(layer).success).toBe(true)
+    })
+  }
+
+  const rejected: Array<[string, () => unknown, string]> = [
+    ['no lines', () => withRecap({ lines: [] }), 'minItems'],
+    ['nine lines', () => withRecap({ lines: Array.from({ length: 9 }, () => line) }), 'maxItems'],
+    ['no chapter', () => { const l = withRecap({}); delete l.recaps[0].chapter; return l }, 'required'],
+    ['a bad id', () => withRecap({ id: 'rec-001' }), 'pattern'],
+    ['a line without text', () => withRecap({ lines: [{ ...line, text: '' }] }), 'minLength'],
+    ['a line over 500 characters', () => withRecap({ lines: [{ ...line, text: 'a'.repeat(501) }] }), 'maxLength'],
+    ['a line without evidence', () => withRecap({ lines: [{ text: line.text, at: line.at, basis: 'asserted' }] }), 'required'],
+    ['an inferred line without a quote', () => withRecap({ lines: [{ ...line, basis: 'inferred' }] }), 'required'],
+    ['an unknown field on a line', () => withRecap({ lines: [{ ...line, salience: 'kernel' }] }), 'unevaluatedProperties'],
+    ['an unknown field on the recap', () => withRecap({ summary: 'x' }), 'unevaluatedProperties']
+  ]
+  for (const [name, layer, keyword] of rejected) {
+    it(`rejects a recap with ${name} (${keyword}) in JSON Schema and Zod`, () => {
+      const data = layer()
+      expect(validate(data)).toBe(false)
+      expect(keywords()).toContain(keyword)
+      expect(NarrativeLayerSchema.safeParse(data).success).toBe(false)
+    })
+  }
+
+  it('a finding may refer to a recap', () => {
+    const layer = withRecap({})
+    layer.findings[0].refs = ['rc-001']
+    expect(validate(layer), JSON.stringify(validate.errors, null, 2)).toBe(true)
+    expect(NarrativeLayerSchema.safeParse(layer).success).toBe(true)
+  })
+})
+
 describe('verified_by on the support (v0.3)', () => {
   const layer = () => readJson('./v0.3/examples/narrative/narrative-layer-valid.json')
   const keywords = () => (validate.errors ?? []).map((e) => e.keyword)
@@ -268,6 +320,7 @@ describe('verified_by on the support (v0.3)', () => {
     ["a scene's setting", (l) => l.scenes[2].setting],
     ['a focalization span', (l) => l.focalization[0]],
     ['a setting span', (l) => l.setting[0]],
+    ['a recap line', (l) => (l.recaps = [{ id: 'rc-001', chapter: 'capitulo-08', lines: [{ text: 'x', at: 'capitulo-08#p-002', basis: 'asserted', evidence: ['capitulo-08#p-002'] }] }])[0].lines[0]],
     ['an anachrony', (l) => (l.anachronies = [{ id: 'an-001', start: 'capitulo-07#p-013', kind: 'analepsis', basis: 'asserted', evidence: ['capitulo-07#p-013'] }])[0]],
     ['a truth', (l) => l.truths[0]],
     ['a knowledge link', (l) => l.knowledge[0]],

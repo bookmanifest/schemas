@@ -1,4 +1,4 @@
-import type { NarrativeLayer, Entity, Scene, Duration, Focalization, Setting, SettingSummary, Anachrony, Truth, Knowledge, StoryEvent, Coreference } from '../zod/narrative.js';
+import type { NarrativeLayer, Entity, Scene, Duration, Focalization, Setting, SettingSummary, Anachrony, Recap, RecapLine, Truth, Knowledge, StoryEvent, Coreference } from '../zod/narrative.js';
 /** Reading order of the manifest version the layer names. */
 export interface ReadingOrder {
     /** Chapter slugs in manifest order. */
@@ -7,7 +7,7 @@ export interface ReadingOrder {
     paragraphs?: Record<string, number>;
 }
 export interface SemanticIssue {
-    code: 'duplicate_id' | 'unknown_reference' | 'wrong_entity_kind' | 'unknown_address' | 'range_reversed' | 'overlap' | 'revealed_before_evidence' | 'clue_after_reveal' | 'pickup_not_later' | 'continues_not_earlier' | 'public_references_private' | 'duplicate_telling';
+    code: 'duplicate_id' | 'unknown_reference' | 'wrong_entity_kind' | 'unknown_address' | 'range_reversed' | 'overlap' | 'revealed_before_evidence' | 'clue_after_reveal' | 'pickup_not_later' | 'continues_not_earlier' | 'public_references_private' | 'duplicate_telling' | 'line_outside_chapter' | 'evidence_after_line';
     path: string;
     message: string;
 }
@@ -50,6 +50,9 @@ export type SpoilerSafeView = Pick<NarrativeLayer, 'narrative_layer' | 'book_id'
     focalization?: Cited<Focalization>[];
     setting?: Cited<Setting>[];
     anachronies?: Cited<Anachrony>[];
+    recaps?: Array<Omit<Recap, 'lines'> & {
+        lines: Cited<RecapLine>[];
+    }>;
     truths?: Cited<Truth>[];
     knowledge?: KnowledgeView[];
     events?: Array<Omit<Cited<StoryEvent>, 'salience'> & {
@@ -61,6 +64,7 @@ export type SpoilerSafeView = Pick<NarrativeLayer, 'narrative_layer' | 'book_id'
  * The spoiler-safe cut of a public layer for a reader at `position`: only what that reader may know, and no
  * address after `position` anywhere in it. Gates (docs/v0.3/spec.md, «Spoiler-safe use»): an entity
  * at its revealed_at (each alias at its own); a scene, a focalization span, a setting span and an anachrony at their start; a
+ * recap line at its `at` (a recap with only its passed public lines); a
  * truth at its revealed_at; a knowledge link at the latest of its revealed_at, its since and its truth's
  * revealed_at, and its until only once both until.at and until.revealed_at are passed; a story event at `at`, with only the pickups already passed and its salience only once the first
  * pickup is passed; a coreference once its second telling is passed. In every item shown, quotes are dropped and
