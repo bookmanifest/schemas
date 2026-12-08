@@ -5,6 +5,22 @@ All notable changes to the Book Manifest Schemas package will be documented in t
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.11] - 2026-12-08
+
+The session events that measure reading gain an optional **`origin`**: the first-touch campaign a book was opened from, so arrivals, progress and completion can be counted per origin in aggregate. Additive: every 0.3.10 batch is still valid, and `book_manifest` and `narrative_layer` stay `"0.3"`.
+
+### Added
+
+- **`origin`** on the three progress events (`heartbeat`, `chapter_transition` and `book_lifecycle`, schemas [`heartbeat.json`](v0.3/json-schema/events/heartbeat.json), [`chapter-transition.json`](v0.3/json-schema/events/chapter-transition.json) and [`book-lifecycle.json`](v0.3/json-schema/events/book-lifecycle.json)): an optional slug naming where the reader first arrived at the book, validated by [`origin.json`](v0.3/json-schema/validators/origin.json) against `^[a-z0-9][a-z0-9-]{0,39}$`. Never a URL, referrer or free text. An event without it stays valid, and an older reader keeps working.
+- **The link contract** (spec 5.6): any link to a book may carry `?origen=<slug>`; `origen` is part of the public contract and MUST NOT be renamed within 0.3. Readers accept `utm_source` as a synonym when `origen` is absent and append `utm_campaign` as `<source>-<campaign>` when the result still fits the pattern. Readers trim and lowercase the value and drop anything that does not match; they never repair, truncate or guess.
+- **First touch per book**: the reader stores the normalised slug locally for the book the first time it is opened through a valid origin link, keeps it for at most 90 days (the `shared_entry` horizon), lets a live first touch win over later links, forgets it on expiry or opt-out, and attaches it to the three progress events while it is live. The field is not a join key: a consumer groups by origin and counts, never links two events of one reader.
+- **Purchases** (spec 5.6.6): a reader MAY pass the same stored origin to the seller's checkout so sales can be counted per origin; the specification defines neither a purchase event nor the checkout parameter.
+- **Privacy** (spec 5.6.5): aggregate only; the section 5.1 minimum threshold applies to distinct readers behind an origin group, not to events; no free text, no URL and no personal data in a slug.
+- Zod: `originSchema` in [`validators.ts`](v0.3/zod/validators.ts), and the optional field in `HeartbeatEventSchema`, `ChapterTransitionEventSchema` and `BookLifecycleEventSchema`. TypeScript types regenerated.
+- Examples: `origin` on the three events in `batch-valid.json`; `batch-origin-bad-slug-invalid.json`, `batch-origin-url-invalid.json` and `batch-origin-too-long-invalid.json`.
+- Tests: the pattern at its bounds in Zod, the field on the three payloads and the refusal of the other eight event types, and every invalid example in JSON Schema and Zod.
+- Docs: spec 5.1, 5.2, 5.3, 5.5 and the new 5.6; a producer-guide paragraph; the validator list in the README.
+
 ## [0.3.10] - 2026-11-28
 
 The narrative layer gains an optional **recaps** piece: what happens in each chapter, in a few lines, for a reader at the chapter's end or coming back to the book. Additive: every 0.3.9 layer is still valid, and `narrative_layer` stays `"0.3"`.

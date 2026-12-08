@@ -28,6 +28,7 @@ export type ChapterTransitionEvent = EventEnvelope & {
      * How much of the chapter was read
      */
     chapter_completion_percentage: number;
+    origin?: ReadingOrigin;
   };
   [k: string]: unknown;
 };
@@ -51,6 +52,10 @@ export type BookManifestDID1 = string;
  * Semantic versioning string (major.minor.patch)
  */
 export type SemanticVersion1 = string;
+/**
+ * Optional. The first-touch origin stored for this book on the device: the slug from the link that first opened the book, kept for at most 90 days and forgotten on opt-out (spec 5.6). Absent when none was stored, it expired, or the reader opted out. Never a URL, referrer or free text.
+ */
+export type ReadingOrigin = string;
 
 /**
  * Common structure of every event except `shared_entry`, which has its own envelope without identity (envelope-anonymous.json). `reader_id` is a pseudonymous, random reader id (never derived from the device, deleted on opt-out); it is used only to count distinct readers for aggregation thresholds and is never shown to authors.

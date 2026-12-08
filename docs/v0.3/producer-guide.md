@@ -54,4 +54,6 @@ It keeps sending the session events and MAY add:
 | `spoiler_warning` | showing the warning before sharing or copying the link of a paragraph that reveals a public key truth, and the reader's answer |
 | `access_gate` | showing a gate (buy, subscribe or wait) in place of a chapter the reader cannot read yet. It replaces the chapter's `chapter_transition` and `heartbeat`: a gated chapter is never entered |
 
+The three progress events (`heartbeat`, `chapter_transition` and `book_lifecycle`) may also carry the optional `origin` of spec 5.6: the first-touch slug stored for the book from a `?origen=` link, or from `utm_source` when `origen` is absent. Normalise it (trim, lowercase, drop anything that does not match `^[a-z0-9][a-z0-9-]{0,39}$`), store it per book for at most 90 days, delete it on opt-out, and attach it only while it is live. Do not attach it to any other event; a reader that has no live origin omits the field.
+
 Any reader-facing companion shows the layer only through the spoiler-safe cut (`spoilerSafeCut`), for the reader's current paragraph.

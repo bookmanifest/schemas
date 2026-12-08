@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { didSchema, semverSchema } from '../zod/validators'
+import { didSchema, semverSchema, originSchema } from '../zod/validators'
 
 describe('DID Validator', () => {
   it('should validate valid Book Manifest DIDs', () => {
@@ -25,6 +25,27 @@ describe('DID Validator', () => {
 
     invalid.forEach(did => {
       expect(() => didSchema.parse(did)).toThrow()
+    })
+  })
+})
+
+describe('Origin Validator', () => {
+  it('accepts a lowercase slug of 1 to 40 letters, digits and hyphens', () => {
+    const valid = ['juego-cap1', 'widget-launicaverdad', 'campana-navidad', '0', 'a'.repeat(40), 'x-9']
+
+    valid.forEach(origin => {
+      expect(() => originSchema.parse(origin)).not.toThrow()
+    })
+  })
+
+  it('rejects a URL, free text or anything outside the pattern, without repairing it', () => {
+    const invalid = [
+      '', '-juego', 'Juego-Cap1', 'juego_cap1', 'juego cap1', 'juego/cap1', 'juego.cap1', 'campaña',
+      'https://example.com/juego', 'a'.repeat(41),
+    ]
+
+    invalid.forEach(origin => {
+      expect(() => originSchema.parse(origin)).toThrow()
     })
   })
 })

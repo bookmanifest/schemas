@@ -8,5 +8,7 @@ export declare const urlSchema: z.ZodString;
 export declare const PARAGRAPH_ADDRESS_PATTERN: RegExp;
 export declare const paragraphAddressSchema: z.ZodString;
 export declare const nodeIdSchema: z.ZodString;
+export declare const ORIGIN_PATTERN: RegExp;
+export declare const originSchema: z.ZodString;
 export declare const ENTITY_ID_PATTERN: RegExp;
 export declare const entityIdSchema: z.ZodString;

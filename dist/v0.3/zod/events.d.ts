@@ -43,6 +43,7 @@ export declare const HeartbeatEventSchema: z.ZodObject<{
         end_node_id: z.ZodString;
         focus_node_id: z.ZodString;
         progress_percentage: z.ZodNumber;
+        origin: z.ZodOptional<z.ZodString>;
         visible: z.ZodOptional<z.ZodArray<z.ZodObject<{
             node_id: z.ZodString;
             words: z.ZodNumber;
@@ -60,6 +61,7 @@ export declare const HeartbeatEventSchema: z.ZodObject<{
         end_node_id: string;
         focus_node_id: string;
         progress_percentage: number;
+        origin?: string | undefined;
         visible?: {
             node_id: string;
             words: number;
@@ -71,6 +73,7 @@ export declare const HeartbeatEventSchema: z.ZodObject<{
         end_node_id: string;
         focus_node_id: string;
         progress_percentage: number;
+        origin?: string | undefined;
         visible?: {
             node_id: string;
             words: number;
@@ -99,6 +102,7 @@ export declare const HeartbeatEventSchema: z.ZodObject<{
         end_node_id: string;
         focus_node_id: string;
         progress_percentage: number;
+        origin?: string | undefined;
         visible?: {
             node_id: string;
             words: number;
@@ -127,6 +131,7 @@ export declare const HeartbeatEventSchema: z.ZodObject<{
         end_node_id: string;
         focus_node_id: string;
         progress_percentage: number;
+        origin?: string | undefined;
         visible?: {
             node_id: string;
             words: number;
@@ -178,6 +183,7 @@ export declare const ChapterTransitionEventSchema: z.ZodObject<{
         trigger: z.ZodEnum<["scroll_end", "next_button", "prev_button", "toc_jump", "link_internal", "book_close"]>;
         time_in_chapter_seconds: z.ZodNumber;
         chapter_completion_percentage: z.ZodNumber;
+        origin: z.ZodOptional<z.ZodString>;
     }, "strict", z.ZodTypeAny, {
         from_chapter_id: string;
         from_chapter_version: string;
@@ -186,6 +192,7 @@ export declare const ChapterTransitionEventSchema: z.ZodObject<{
         trigger: "scroll_end" | "next_button" | "prev_button" | "toc_jump" | "link_internal" | "book_close";
         time_in_chapter_seconds: number;
         chapter_completion_percentage: number;
+        origin?: string | undefined;
     }, {
         from_chapter_id: string;
         from_chapter_version: string;
@@ -194,6 +201,7 @@ export declare const ChapterTransitionEventSchema: z.ZodObject<{
         trigger: "scroll_end" | "next_button" | "prev_button" | "toc_jump" | "link_internal" | "book_close";
         time_in_chapter_seconds: number;
         chapter_completion_percentage: number;
+        origin?: string | undefined;
     }>;
 }, "strict", z.ZodTypeAny, {
     type: "chapter_transition";
@@ -219,6 +227,7 @@ export declare const ChapterTransitionEventSchema: z.ZodObject<{
         trigger: "scroll_end" | "next_button" | "prev_button" | "toc_jump" | "link_internal" | "book_close";
         time_in_chapter_seconds: number;
         chapter_completion_percentage: number;
+        origin?: string | undefined;
     };
 }, {
     type: "chapter_transition";
@@ -244,6 +253,7 @@ export declare const ChapterTransitionEventSchema: z.ZodObject<{
         trigger: "scroll_end" | "next_button" | "prev_button" | "toc_jump" | "link_internal" | "book_close";
         time_in_chapter_seconds: number;
         chapter_completion_percentage: number;
+        origin?: string | undefined;
     };
 }>;
 export declare const BookLifecycleEventSchema: z.ZodObject<{
@@ -290,6 +300,7 @@ export declare const BookLifecycleEventSchema: z.ZodObject<{
         completion_percentage: z.ZodNumber;
         chapters_started: z.ZodNumber;
         chapters_completed: z.ZodNumber;
+        origin: z.ZodOptional<z.ZodString>;
     }, "strict", z.ZodTypeAny, {
         trigger: string;
         action: "completed" | "started";
@@ -297,6 +308,7 @@ export declare const BookLifecycleEventSchema: z.ZodObject<{
         completion_percentage: number;
         chapters_started: number;
         chapters_completed: number;
+        origin?: string | undefined;
     }, {
         trigger: string;
         action: "completed" | "started";
@@ -304,6 +316,7 @@ export declare const BookLifecycleEventSchema: z.ZodObject<{
         completion_percentage: number;
         chapters_started: number;
         chapters_completed: number;
+        origin?: string | undefined;
     }>;
 }, "strict", z.ZodTypeAny, {
     type: "book_lifecycle";
@@ -328,6 +341,7 @@ export declare const BookLifecycleEventSchema: z.ZodObject<{
         completion_percentage: number;
         chapters_started: number;
         chapters_completed: number;
+        origin?: string | undefined;
     };
 }, {
     type: "book_lifecycle";
@@ -352,6 +366,7 @@ export declare const BookLifecycleEventSchema: z.ZodObject<{
         completion_percentage: number;
         chapters_started: number;
         chapters_completed: number;
+        origin?: string | undefined;
     };
 }>;
 export declare const InteractionEventSchema: z.ZodObject<{
@@ -1840,6 +1855,7 @@ export declare const BookManifestEventSchema: z.ZodDiscriminatedUnion<"type", [z
         end_node_id: z.ZodString;
         focus_node_id: z.ZodString;
         progress_percentage: z.ZodNumber;
+        origin: z.ZodOptional<z.ZodString>;
         visible: z.ZodOptional<z.ZodArray<z.ZodObject<{
             node_id: z.ZodString;
             words: z.ZodNumber;
@@ -1857,6 +1873,7 @@ export declare const BookManifestEventSchema: z.ZodDiscriminatedUnion<"type", [z
         end_node_id: string;
         focus_node_id: string;
         progress_percentage: number;
+        origin?: string | undefined;
         visible?: {
             node_id: string;
             words: number;
@@ -1868,6 +1885,7 @@ export declare const BookManifestEventSchema: z.ZodDiscriminatedUnion<"type", [z
         end_node_id: string;
         focus_node_id: string;
         progress_percentage: number;
+        origin?: string | undefined;
         visible?: {
             node_id: string;
             words: number;
@@ -1896,6 +1914,7 @@ export declare const BookManifestEventSchema: z.ZodDiscriminatedUnion<"type", [z
         end_node_id: string;
         focus_node_id: string;
         progress_percentage: number;
+        origin?: string | undefined;
         visible?: {
             node_id: string;
             words: number;
@@ -1924,6 +1943,7 @@ export declare const BookManifestEventSchema: z.ZodDiscriminatedUnion<"type", [z
         end_node_id: string;
         focus_node_id: string;
         progress_percentage: number;
+        origin?: string | undefined;
         visible?: {
             node_id: string;
             words: number;
@@ -1974,6 +1994,7 @@ export declare const BookManifestEventSchema: z.ZodDiscriminatedUnion<"type", [z
         trigger: z.ZodEnum<["scroll_end", "next_button", "prev_button", "toc_jump", "link_internal", "book_close"]>;
         time_in_chapter_seconds: z.ZodNumber;
         chapter_completion_percentage: z.ZodNumber;
+        origin: z.ZodOptional<z.ZodString>;
     }, "strict", z.ZodTypeAny, {
         from_chapter_id: string;
         from_chapter_version: string;
@@ -1982,6 +2003,7 @@ export declare const BookManifestEventSchema: z.ZodDiscriminatedUnion<"type", [z
         trigger: "scroll_end" | "next_button" | "prev_button" | "toc_jump" | "link_internal" | "book_close";
         time_in_chapter_seconds: number;
         chapter_completion_percentage: number;
+        origin?: string | undefined;
     }, {
         from_chapter_id: string;
         from_chapter_version: string;
@@ -1990,6 +2012,7 @@ export declare const BookManifestEventSchema: z.ZodDiscriminatedUnion<"type", [z
         trigger: "scroll_end" | "next_button" | "prev_button" | "toc_jump" | "link_internal" | "book_close";
         time_in_chapter_seconds: number;
         chapter_completion_percentage: number;
+        origin?: string | undefined;
     }>;
 }, "strict", z.ZodTypeAny, {
     type: "chapter_transition";
@@ -2015,6 +2038,7 @@ export declare const BookManifestEventSchema: z.ZodDiscriminatedUnion<"type", [z
         trigger: "scroll_end" | "next_button" | "prev_button" | "toc_jump" | "link_internal" | "book_close";
         time_in_chapter_seconds: number;
         chapter_completion_percentage: number;
+        origin?: string | undefined;
     };
 }, {
     type: "chapter_transition";
@@ -2040,6 +2064,7 @@ export declare const BookManifestEventSchema: z.ZodDiscriminatedUnion<"type", [z
         trigger: "scroll_end" | "next_button" | "prev_button" | "toc_jump" | "link_internal" | "book_close";
         time_in_chapter_seconds: number;
         chapter_completion_percentage: number;
+        origin?: string | undefined;
     };
 }>, z.ZodObject<{
     id: z.ZodString;
@@ -2085,6 +2110,7 @@ export declare const BookManifestEventSchema: z.ZodDiscriminatedUnion<"type", [z
         completion_percentage: z.ZodNumber;
         chapters_started: z.ZodNumber;
         chapters_completed: z.ZodNumber;
+        origin: z.ZodOptional<z.ZodString>;
     }, "strict", z.ZodTypeAny, {
         trigger: string;
         action: "completed" | "started";
@@ -2092,6 +2118,7 @@ export declare const BookManifestEventSchema: z.ZodDiscriminatedUnion<"type", [z
         completion_percentage: number;
         chapters_started: number;
         chapters_completed: number;
+        origin?: string | undefined;
     }, {
         trigger: string;
         action: "completed" | "started";
@@ -2099,6 +2126,7 @@ export declare const BookManifestEventSchema: z.ZodDiscriminatedUnion<"type", [z
         completion_percentage: number;
         chapters_started: number;
         chapters_completed: number;
+        origin?: string | undefined;
     }>;
 }, "strict", z.ZodTypeAny, {
     type: "book_lifecycle";
@@ -2123,6 +2151,7 @@ export declare const BookManifestEventSchema: z.ZodDiscriminatedUnion<"type", [z
         completion_percentage: number;
         chapters_started: number;
         chapters_completed: number;
+        origin?: string | undefined;
     };
 }, {
     type: "book_lifecycle";
@@ -2147,6 +2176,7 @@ export declare const BookManifestEventSchema: z.ZodDiscriminatedUnion<"type", [z
         completion_percentage: number;
         chapters_started: number;
         chapters_completed: number;
+        origin?: string | undefined;
     };
 }>, z.ZodObject<{
     id: z.ZodString;
@@ -3023,6 +3053,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             end_node_id: z.ZodString;
             focus_node_id: z.ZodString;
             progress_percentage: z.ZodNumber;
+            origin: z.ZodOptional<z.ZodString>;
             visible: z.ZodOptional<z.ZodArray<z.ZodObject<{
                 node_id: z.ZodString;
                 words: z.ZodNumber;
@@ -3040,6 +3071,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             end_node_id: string;
             focus_node_id: string;
             progress_percentage: number;
+            origin?: string | undefined;
             visible?: {
                 node_id: string;
                 words: number;
@@ -3051,6 +3083,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             end_node_id: string;
             focus_node_id: string;
             progress_percentage: number;
+            origin?: string | undefined;
             visible?: {
                 node_id: string;
                 words: number;
@@ -3079,6 +3112,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             end_node_id: string;
             focus_node_id: string;
             progress_percentage: number;
+            origin?: string | undefined;
             visible?: {
                 node_id: string;
                 words: number;
@@ -3107,6 +3141,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             end_node_id: string;
             focus_node_id: string;
             progress_percentage: number;
+            origin?: string | undefined;
             visible?: {
                 node_id: string;
                 words: number;
@@ -3157,6 +3192,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             trigger: z.ZodEnum<["scroll_end", "next_button", "prev_button", "toc_jump", "link_internal", "book_close"]>;
             time_in_chapter_seconds: z.ZodNumber;
             chapter_completion_percentage: z.ZodNumber;
+            origin: z.ZodOptional<z.ZodString>;
         }, "strict", z.ZodTypeAny, {
             from_chapter_id: string;
             from_chapter_version: string;
@@ -3165,6 +3201,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             trigger: "scroll_end" | "next_button" | "prev_button" | "toc_jump" | "link_internal" | "book_close";
             time_in_chapter_seconds: number;
             chapter_completion_percentage: number;
+            origin?: string | undefined;
         }, {
             from_chapter_id: string;
             from_chapter_version: string;
@@ -3173,6 +3210,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             trigger: "scroll_end" | "next_button" | "prev_button" | "toc_jump" | "link_internal" | "book_close";
             time_in_chapter_seconds: number;
             chapter_completion_percentage: number;
+            origin?: string | undefined;
         }>;
     }, "strict", z.ZodTypeAny, {
         type: "chapter_transition";
@@ -3198,6 +3236,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             trigger: "scroll_end" | "next_button" | "prev_button" | "toc_jump" | "link_internal" | "book_close";
             time_in_chapter_seconds: number;
             chapter_completion_percentage: number;
+            origin?: string | undefined;
         };
     }, {
         type: "chapter_transition";
@@ -3223,6 +3262,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             trigger: "scroll_end" | "next_button" | "prev_button" | "toc_jump" | "link_internal" | "book_close";
             time_in_chapter_seconds: number;
             chapter_completion_percentage: number;
+            origin?: string | undefined;
         };
     }>, z.ZodObject<{
         id: z.ZodString;
@@ -3268,6 +3308,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             completion_percentage: z.ZodNumber;
             chapters_started: z.ZodNumber;
             chapters_completed: z.ZodNumber;
+            origin: z.ZodOptional<z.ZodString>;
         }, "strict", z.ZodTypeAny, {
             trigger: string;
             action: "completed" | "started";
@@ -3275,6 +3316,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             completion_percentage: number;
             chapters_started: number;
             chapters_completed: number;
+            origin?: string | undefined;
         }, {
             trigger: string;
             action: "completed" | "started";
@@ -3282,6 +3324,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             completion_percentage: number;
             chapters_started: number;
             chapters_completed: number;
+            origin?: string | undefined;
         }>;
     }, "strict", z.ZodTypeAny, {
         type: "book_lifecycle";
@@ -3306,6 +3349,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             completion_percentage: number;
             chapters_started: number;
             chapters_completed: number;
+            origin?: string | undefined;
         };
     }, {
         type: "book_lifecycle";
@@ -3330,6 +3374,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             completion_percentage: number;
             chapters_started: number;
             chapters_completed: number;
+            origin?: string | undefined;
         };
     }>, z.ZodObject<{
         id: z.ZodString;
@@ -4185,6 +4230,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             end_node_id: string;
             focus_node_id: string;
             progress_percentage: number;
+            origin?: string | undefined;
             visible?: {
                 node_id: string;
                 words: number;
@@ -4214,6 +4260,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             trigger: "scroll_end" | "next_button" | "prev_button" | "toc_jump" | "link_internal" | "book_close";
             time_in_chapter_seconds: number;
             chapter_completion_percentage: number;
+            origin?: string | undefined;
         };
     } | {
         type: "book_lifecycle";
@@ -4238,6 +4285,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             completion_percentage: number;
             chapters_started: number;
             chapters_completed: number;
+            origin?: string | undefined;
         };
     } | {
         type: "interaction";
@@ -4443,6 +4491,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             end_node_id: string;
             focus_node_id: string;
             progress_percentage: number;
+            origin?: string | undefined;
             visible?: {
                 node_id: string;
                 words: number;
@@ -4472,6 +4521,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             trigger: "scroll_end" | "next_button" | "prev_button" | "toc_jump" | "link_internal" | "book_close";
             time_in_chapter_seconds: number;
             chapter_completion_percentage: number;
+            origin?: string | undefined;
         };
     } | {
         type: "book_lifecycle";
@@ -4496,6 +4546,7 @@ export declare const EventBatchSchema: z.ZodObject<{
             completion_percentage: number;
             chapters_started: number;
             chapters_completed: number;
+            origin?: string | undefined;
         };
     } | {
         type: "interaction";

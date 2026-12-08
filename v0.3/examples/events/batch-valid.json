@@ -22,7 +22,8 @@
         "start_node_id": "p-011",
         "end_node_id": "p-014",
         "focus_node_id": "p-013",
-        "progress_percentage": 0.45
+        "progress_percentage": 0.45,
+        "origin": "juego-cap1"
       }
     },
     {
@@ -87,7 +88,8 @@
         "to_chapter_version": "1.0.0",
         "trigger": "scroll_end",
         "time_in_chapter_seconds": 450,
-        "chapter_completion_percentage": 1.0
+        "chapter_completion_percentage": 1.0,
+        "origin": "juego-cap1"
       }
     },
     {
@@ -112,7 +114,8 @@
         "total_active_reading_time_seconds": 0,
         "completion_percentage": 0.0,
         "chapters_started": 0,
-        "chapters_completed": 0
+        "chapters_completed": 0,
+        "origin": "juego-cap1"
       }
     },
     {
