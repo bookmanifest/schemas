@@ -42,6 +42,10 @@
               "type": "integer",
               "minimum": 0,
               "description": "Number of chapters completed"
+            },
+            "origin": {
+              "$ref": "../validators/origin.json",
+              "description": "Optional. The first-touch origin stored for this book on the device: the slug from the link that first opened the book, kept for at most 90 days and forgotten on opt-out (spec 5.6). Absent when none was stored, it expired, or the reader opted out. Never a URL, referrer or free text."
             }
           },
           "additionalProperties": false

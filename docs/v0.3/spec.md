@@ -43,6 +43,7 @@ A future format version gets its own schema path (`…/schemas/v<version>/`), an
 | [URL](../../v0.3/json-schema/validators/url.json) | an `http` or `https` URI |
 | [Paragraph address](../../v0.3/json-schema/validators/paragraph-address.json) | `<chapter-slug>#p-NNN` (section 6.2) |
 | [Entity id](../../v0.3/json-schema/validators/entity-id.json) | `e:<slug>`, a book-local id in a narrative layer |
+| [Reading origin](../../v0.3/json-schema/validators/origin.json) | `^[a-z0-9][a-z0-9-]{0,39}$`, a campaign slug (section 5.6) |
 
 Language codes are ISO 639-1 (two lowercase letters); currency codes are ISO 4217 (three uppercase letters).
 
@@ -96,6 +97,7 @@ These rules apply to every event:
 
 - The reader id is random and pseudonymous (`did:web:bookmanifest.org:reader:<uuid>`), kept on the device, never derived from it, created only while statistics are on, and deleted on opt-out. Opting out stops all events at once and empties the queue.
 - Events carry positions and enumerated values, never text: no selected text, no annotation. The `interaction` schema still defines optional `text_selection` and `annotation` fields; a reader app SHOULD NOT send them.
+- The acquisition **origin** (section 5.6) is a campaign slug, never a URL, referrer, query string or free text. A reader drops a value that does not match its pattern, stores it on the device for one book, and sends only the slug, only in aggregate.
 - What an author sees is aggregated: no figure about fewer than a minimum number of readers, and nothing about one reader.
 
 The six reading events add these rules, enforced by their schemas:
@@ -110,7 +112,7 @@ For every event with the identified envelope, ingestion SHOULD use `reader_id` a
 
 ### 5.2. Envelope and positions
 
-Every event except `shared_entry` uses the [envelope](../../v0.3/json-schema/events/envelope.json). `shared_entry` uses the [anonymous envelope](../../v0.3/json-schema/events/envelope-anonymous.json): the same fields without `reader_id` and `session_id`. The context's `chapter_id` and `chapter_version` say which chapter version a `*_node_id` belongs to; when an event points into another chapter, it carries that chapter's DID and version explicitly. Node ids are paragraph ids of the form `p-NNN`, the same ids that the narrative layer's addresses use after `#`.
+Every event except `shared_entry` uses the [envelope](../../v0.3/json-schema/events/envelope.json). `shared_entry` uses the [anonymous envelope](../../v0.3/json-schema/events/envelope-anonymous.json): the same fields without `reader_id` and `session_id`. The context's `chapter_id` and `chapter_version` say which chapter version a `*_node_id` belongs to; when an event points into another chapter, it carries that chapter's DID and version explicitly. Node ids are paragraph ids of the form `p-NNN`, the same ids that the narrative layer's addresses use after `#`. Three of the session events (`heartbeat`, `chapter_transition` and `book_lifecycle`) may also carry an optional `origin` in their payload (section 5.6).
 
 ### 5.3. The session events
 
@@ -118,9 +120,9 @@ Five events describe a reading session. Each uses the identified envelope and ha
 
 | Event | Sent when | Payload |
 |---|---|---|
-| [`heartbeat`](../../v0.3/json-schema/events/heartbeat.json) | periodically while reading | `duration_seconds` and `active_seconds` (0–600, since the last heartbeat), `start_node_id`, `end_node_id` and `focus_node_id` (first, last and central visible paragraph), `progress_percentage` in the chapter (0–1), optional `visible` (the paragraphs shown, with the words of each on screen) |
-| [`chapter_transition`](../../v0.3/json-schema/events/chapter-transition.json) | the reader moves between chapters | `from_chapter_id`, `from_chapter_version`, `to_chapter_id` and `to_chapter_version` (null when closing the book), `trigger` (`scroll_end`, `next_button`, `prev_button`, `toc_jump`, `link_internal`, `book_close`), `time_in_chapter_seconds`, `chapter_completion_percentage` |
-| [`book_lifecycle`](../../v0.3/json-schema/events/book-lifecycle.json) | the book is started or completed | `action` (`started`, `completed`), `trigger`, `total_active_reading_time_seconds`, `completion_percentage`, `chapters_started`, `chapters_completed` |
+| [`heartbeat`](../../v0.3/json-schema/events/heartbeat.json) | periodically while reading | `duration_seconds` and `active_seconds` (0–600, since the last heartbeat), `start_node_id`, `end_node_id` and `focus_node_id` (first, last and central visible paragraph), `progress_percentage` in the chapter (0–1), optional `visible` (the paragraphs shown, with the words of each on screen), optional `origin` (section 5.6) |
+| [`chapter_transition`](../../v0.3/json-schema/events/chapter-transition.json) | the reader moves between chapters | `from_chapter_id`, `from_chapter_version`, `to_chapter_id` and `to_chapter_version` (null when closing the book), `trigger` (`scroll_end`, `next_button`, `prev_button`, `toc_jump`, `link_internal`, `book_close`), `time_in_chapter_seconds`, `chapter_completion_percentage`, optional `origin` (section 5.6) |
+| [`book_lifecycle`](../../v0.3/json-schema/events/book-lifecycle.json) | the book is started or completed | `action` (`started`, `completed`), `trigger`, `total_active_reading_time_seconds`, `completion_percentage`, `chapters_started`, `chapters_completed`, optional `origin` (section 5.6) |
 | [`interaction`](../../v0.3/json-schema/events/interaction.json) | the reader acts on content | `action` (`highlight`, `comment`, `copy`, `share`, `bookmark`, `search_definition`, `link_click`), `target_node_id`, `target_node_type`, `selection_length`, optional `fragment` (`start`, `end`), optional `text_selection` and `annotation` |
 | [`app_lifecycle`](../../v0.3/json-schema/events/app-lifecycle.json) | the app opens, goes to the background or foreground, or closes | `action` (`open`, `background`, `foreground`, `close`), optional `source` (`direct`, `notification`, `deeplink`, `widget`) and `time_since_last_session_seconds` |
 
@@ -233,7 +235,69 @@ Which truths the paragraph reveals is known from the narrative layer and is not 
 
 ### 5.5. What no reading event carries
 
-Text of the book or of the reader, names, search terms, URLs, referrers, share targets or channels, exact durations, location, or any identifier other than the envelope's pseudonymous reader id and session id; and `shared_entry` carries not even those.
+Text of the book or of the reader, names, search terms, URLs, referrers, share targets or channels, exact durations, location, or any identifier other than the envelope's pseudonymous reader id and session id; and `shared_entry` carries not even those. The optional `origin` of section 5.6 is not an exception: it is a pattern-checked campaign slug sent on the three progress events, never a URL, referrer or free text, and it is used only in aggregate.
+
+### 5.6. Reading origin
+
+A book's **reading origin** (`origin`) says where a reader first arrived at the book, so that arrivals, progress and completions can be counted per campaign in aggregate. It belongs to the link and to the device's first touch, not to the reader: it does not identify a person and is not a key with which to link events.
+
+#### 5.6.1. The value
+
+An origin is a slug of 1 to 40 characters: a lowercase letter or digit, then lowercase letters, digits or hyphens ([`origin.json`](../../v0.3/json-schema/validators/origin.json)):
+
+    ^[a-z0-9][a-z0-9-]{0,39}$
+
+It names a place readers come from, for example `juego-cap1`, `widget-launicaverdad` or `campana-navidad`. It is not a URL, a referrer, a query string, a campaign description, a person's name, an email or any other free text.
+
+A reader normalises the value before storing or sending it: it trims leading and trailing whitespace, lowercases ASCII letters A–Z, and keeps the result only if it matches the pattern. A value that does not match is **dropped**, never repaired: no truncation, no accent folding, no replacement of spaces or underscores, no guessing. `origin` in an event MUST match the pattern; JSON Schema enforces this, so a consumer never sees a value the reader did not accept.
+
+#### 5.6.2. The link: `?origen=` and the `utm_source` synonym
+
+Any link to a book may carry the origin as a query parameter:
+
+    https://reader.example/books/don-quijote?origen=juego-cap1
+
+`origen` is the parameter's name and is part of the **public contract** of Book Manifest reader links. Link producers MUST use `origen` for new links; readers MUST accept it; and the name MUST NOT be renamed, replaced or repurposed within 0.3, because that would silently drop the attribution of every link already published. It is a contract with every Book Manifest reader, not a private convention of one app.
+
+Readers also accept `utm_source` as a **synonym when `origen` is absent**, because authors' campaigns already use it. If `utm_source` comes with `utm_campaign`, the reader appends the campaign as `<source>-<campaign>` when the combined value still matches the pattern (at most 40 characters, every character allowed); if it does not fit, the reader uses `utm_source` alone. Both parts are normalised as in 5.6.1 before they are joined, and an empty `utm_campaign` is ignored. If `utm_source` alone does not match, the origin is dropped; the campaign is never used alone.
+
+`origen` takes precedence by its **presence**, not by its validity: if `origen` is present, the UTM parameters are not consulted, and an invalid `origen` leaves the book without an origin. A parameter that appears more than once is ambiguous and is dropped. Parameter names are case-sensitive. The platform URL-decodes the query value; the reader then normalises it as in 5.6.1.
+
+The reader keeps only the resulting slug. The full URL, the query string, the referrer, the other UTM parameters and the link text are never stored as the origin and never sent.
+
+#### 5.6.3. First touch on the device
+
+The origin is **first touch per book**. The first time a book is opened through a link that carries a valid origin, and no live origin is stored for that book, the reader stores the normalised slug locally together with the time it was stored. It is kept for at most **90 days** — the same horizon as `shared_entry` — and forgotten when that time has passed or when the reader opts out.
+
+Storage is per **book** (the book's DID), not per manifest version, chapter, session or reader account. A later link for the same book does not replace a live stored origin: the first touch stays until it expires or is forgotten. After expiry, a later valid link starts a new first touch. Direct opens, library opens and links without a valid origin never set or change an origin, and a reader MUST NOT derive one from the address, the referrer, search history, a device identifier or a previous campaign.
+
+Opting out deletes the stored origin at once, with the reader id and the event queue (section 5.1).
+
+#### 5.6.4. Which events carry it
+
+While the stored origin is live, the reader attaches it as the optional `origin` field of the three events that measure progress through the book:
+
+- `heartbeat`: reading progress and time;
+- `chapter_transition`: the chapters reached;
+- `book_lifecycle`: the book started or completed.
+
+The payloads are closed and the field is optional, so an event without `origin` is valid and an older reader that never sends it keeps working. An absent origin means the reader had no live origin for that book: no first touch, expired, opted out, or a reader that predates the field. A consumer MUST NOT infer one from anything else.
+
+Adding the field adds no identifier: not a reader id, a session id, a referrer, a share token, a sharer or a channel. The three events keep the pseudonymous envelope they already use, and the same origin is shared by every reader who arrives through the same link. A reader that wants a fully anonymous event has `shared_entry`, which never carries an origin.
+
+The origin is not attached to `interaction`, `app_lifecycle`, `reread`, `companion_open`, `recap_view`, `spoiler_warning` or `access_gate`. Those events answer what a reader does in a session or at a surface, not how far they got through a book; keeping the origin off them avoids turning a campaign label into a per-reader trace. `shared_entry` keeps its anonymous envelope and never carries an origin. A sale is counted at checkout (section 5.6.6), not through `access_gate`.
+
+The field is not a join key. Ingestion MUST NOT use `origin` to join two events of one reader or to rebuild a reader's path; it groups events by origin and counts them. The identified envelope's `reader_id` and `session_id` keep their rule from section 5.1: they count distinct readers against the threshold and deduplicate, and are never shown.
+
+#### 5.6.5. Privacy: aggregate only
+
+An origin is shown only in aggregate: counts per origin of readers who arrived with it, reached a chapter or completed the book, never the origin of one reader, and never alongside that reader's id or session. The minimum threshold of section 5.1 applies to the number of **distinct readers** behind an origin group, not to the number of events: a group below the threshold is not shown, and a group that would resolve to one reader is not shown. A campaign link used by one person therefore produces no figure.
+
+The value is a slug, never free text and never a URL. A link producer MUST NOT put a person's name, email, order id, device id or any other personal data in an origin; origins are group labels, never per-person links. An origin that is unique per person defeats the design and is not a valid use of this field.
+
+#### 5.6.6. Purchases
+
+When a reader chooses to buy a book, the reader MAY pass the same stored first-touch origin to the seller's checkout, for example as a parameter of the checkout link, so that sales can be counted per origin. The seller receives the slug, not the link and not a reader id, and applies the same aggregate rule: sales per origin, only above the threshold, never one buyer. This specification defines neither a purchase event nor the checkout's parameter; the checkout contract is the seller's. The origin is passed only while it is live, and only after the reader chooses to buy.
 
 ## 6. Narrative layer
 

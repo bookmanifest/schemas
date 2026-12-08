@@ -45,6 +45,14 @@ export const nodeIdSchema = z.string().regex(/^p-[0-9]{3,}$/, {
   message: 'Invalid paragraph node id. Expected: p-NNN'
 })
 
+// First-touch reading origin: a short lowercase slug carried by `?origen=` (or the `utm_source` fallback) and stored
+// on the device per book. Not a URL, referrer or free text; an invalid value is dropped, never repaired or guessed.
+export const ORIGIN_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/
+
+export const originSchema = z.string().regex(ORIGIN_PATTERN, {
+  message: 'Invalid origin. Expected a lowercase slug of 1 to 40 letters, digits or hyphens (e.g. juego-cap1)'
+})
+
 export const ENTITY_ID_PATTERN = /^e:[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export const entityIdSchema = z.string().regex(ENTITY_ID_PATTERN, {

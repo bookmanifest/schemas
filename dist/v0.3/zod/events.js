@@ -3,7 +3,7 @@
 // Reading-event payloads are closed (.strict()): positions, ids and enums only; no text, no free strings, no exact
 // durations, nothing that identifies a person. See docs/v0.3/spec.md.
 import { z } from 'zod';
-import { didSchema, semverSchema, iso8601Schema, nodeIdSchema, entityIdSchema } from './validators.js';
+import { didSchema, semverSchema, iso8601Schema, nodeIdSchema, entityIdSchema, originSchema } from './validators.js';
 // Event context (shared across all events)
 const EventContextSchema = z.object({
     reader_id: didSchema,
@@ -33,6 +33,9 @@ export const HeartbeatEventSchema = BaseEventSchema.extend({
         end_node_id: z.string().min(1),
         focus_node_id: z.string().min(1),
         progress_percentage: z.number().min(0).max(1),
+        // Optional: the first-touch origin stored for this book on the device (a `?origen=` slug), attached while it is
+        // live (at most 90 days; deleted on opt-out). Never a URL, referrer or free text.
+        origin: originSchema.optional(),
         // Optional: the paragraphs shown, in reading order, with the words of each on the screen or page (a paginated reader
         // knows them exactly). A consumer shares the heartbeat's time by these words.
         visible: z.array(z.object({
@@ -51,7 +54,9 @@ export const ChapterTransitionEventSchema = BaseEventSchema.extend({
         to_chapter_version: semverSchema.nullable(),
         trigger: z.enum(['scroll_end', 'next_button', 'prev_button', 'toc_jump', 'link_internal', 'book_close']),
         time_in_chapter_seconds: z.number().int().min(0),
-        chapter_completion_percentage: z.number().min(0).max(1)
+        chapter_completion_percentage: z.number().min(0).max(1),
+        // Optional: the first-touch origin stored for this book on the device, while it is live.
+        origin: originSchema.optional()
     }).strict()
 }).strict();
 // 3. Book Lifecycle Event
@@ -63,7 +68,9 @@ export const BookLifecycleEventSchema = BaseEventSchema.extend({
         total_active_reading_time_seconds: z.number().int().min(0),
         completion_percentage: z.number().min(0).max(1),
         chapters_started: z.number().int().min(0),
-        chapters_completed: z.number().int().min(0)
+        chapters_completed: z.number().int().min(0),
+        // Optional: the first-touch origin stored for this book on the device, while it is live.
+        origin: originSchema.optional()
     }).strict()
 }).strict();
 // 4. Interaction Event

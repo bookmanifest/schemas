@@ -49,6 +49,43 @@ describe('reading events', () => {
     expect(validateBatch({ events: [{ ...shared, payload: whole }] })).toBe(true)
   })
 
+  it('origin is an optional first-touch slug on the progress, chapter and finish events only', () => {
+    const batch = readJson('./v0.3/examples/events/batch-valid.json')
+    const withOrigin = batch.events.filter((e: { type: string; payload: { origin?: unknown } }) => e.payload.origin !== undefined)
+    expect(withOrigin.map((e: { type: string }) => e.type)).toEqual(['heartbeat', 'chapter_transition', 'book_lifecycle'])
+    for (const event of withOrigin) expect(event.payload.origin).toBe('juego-cap1')
+
+    const withOriginOn = (event: { payload: Record<string, unknown> }, origin: unknown) => ({
+      events: [{ ...event, payload: { ...event.payload, origin } }]
+    })
+    const origins = ['juego-cap1', 'widget-launicaverdad', 'campana-navidad', 'a'.repeat(40), '0']
+    for (const event of withOrigin) {
+      for (const origin of origins) {
+        expect(validateBatch(withOriginOn(event, origin)), origin).toBe(true)
+        expect(EventBatchSchema.safeParse(withOriginOn(event, origin)).success, origin).toBe(true)
+      }
+      for (const origin of ['', '-juego', 'Juego-Cap1', 'juego_cap1', 'juego cap1', 'juego/cap1', 'juego.cap1', 'campaña', 'https://example.com/juego', 'a'.repeat(41), 42, null]) {
+        expect(validateBatch(withOriginOn(event, origin)), JSON.stringify(origin)).toBe(false)
+        expect(EventBatchSchema.safeParse(withOriginOn(event, origin)).success, JSON.stringify(origin)).toBe(false)
+      }
+      const { origin: _origin, ...withoutOrigin } = event.payload
+      expect(validateBatch({ events: [{ ...event, payload: withoutOrigin }] })).toBe(true)
+    }
+
+    // Only these three payloads declare it; the other eight event types keep their closed payload and refuse it.
+    for (const name of ['heartbeat', 'chapter-transition', 'book-lifecycle']) {
+      const schema = readJson(`./v0.3/json-schema/events/${name}.json`)
+      expect(schema.allOf[1].properties.payload.properties.origin.$ref).toBe('../validators/origin.json')
+    }
+    for (const name of ['access-gate', 'app-lifecycle', 'companion-open', 'interaction', 'recap-view', 'reread', 'shared-entry', 'spoiler-warning']) {
+      const schema = readJson(`./v0.3/json-schema/events/${name}.json`)
+      expect(schema.allOf[1].properties.payload.properties.origin, name).toBeUndefined()
+    }
+    const other = batch.events.find((e: { type: string }) => e.type === 'interaction')
+    expect(validateBatch(withOriginOn(other, 'juego-cap1'))).toBe(false)
+    expect(EventBatchSchema.safeParse(withOriginOn(other, 'juego-cap1')).success).toBe(false)
+  })
+
   const invalid = globSync('./v0.3/examples/events/*-invalid.json').sort()
   for (const file of invalid) {
     it(`rejects ${file} in JSON Schema and Zod`, () => {

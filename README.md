@@ -71,7 +71,7 @@ Every schema's `$id` is `https://bookmanifest.org/schemas/v0.3/<path>` and refer
   - `entities/` - Manifest, chapter, book, author, publisher, series, reader, library entry
   - `events/` - The envelopes, the eleven events and the batch
   - `narrative/` - The narrative layer and its pieces
-  - `validators/` - DIDs, semantic versions, date-times, URLs, paragraph addresses, entity ids
+  - `validators/` - DIDs, semantic versions, date-times, URLs, paragraph addresses, entity ids, reading origins
 - `v0.3/typescript/` - TypeScript types generated from the JSON Schemas
 - `v0.3/zod/` - Zod validators
 - `v0.3/narrative/` - Semantic validation, public projection and spoiler-safe cut of a narrative layer

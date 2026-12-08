@@ -30,6 +30,7 @@ export type HeartbeatEvent = EventEnvelope & {
      * Position in chapter (0-1)
      */
     progress_percentage: number;
+    origin?: ReadingOrigin;
     /**
      * Optional. The paragraphs the screen or page showed, in reading order, each with the number of its words that were on it. A paginated reader knows these exactly; a consumer then shares the heartbeat's time by these words instead of estimating them from the range.
      *
@@ -74,6 +75,10 @@ export type BookManifestDID = string;
  */
 export type SemanticVersion = string;
 /**
+ * Optional. The first-touch origin stored for this book on the device: the slug from the link that first opened the book, kept for at most 90 days and forgotten on opt-out (spec 5.6). Absent when none was stored, it expired, or the reader opted out. Never a URL, referrer or free text.
+ */
+export type ReadingOrigin = string;
+/**
  * Fired when the user moves between chapters
  */
 export type ChapterTransitionEvent = EventEnvelope & {
@@ -101,6 +106,7 @@ export type ChapterTransitionEvent = EventEnvelope & {
      * How much of the chapter was read
      */
     chapter_completion_percentage: number;
+    origin?: ReadingOrigin1;
   };
   [k: string]: unknown;
 };
@@ -112,6 +118,10 @@ export type BookManifestDID1 = string;
  * Semantic versioning string (major.minor.patch)
  */
 export type SemanticVersion1 = string;
+/**
+ * Optional. The first-touch origin stored for this book on the device: the slug from the link that first opened the book, kept for at most 90 days and forgotten on opt-out (spec 5.6). Absent when none was stored, it expired, or the reader opted out. Never a URL, referrer or free text.
+ */
+export type ReadingOrigin1 = string;
 /**
  * Major milestones in book reading (started, completed)
  */
@@ -142,9 +152,14 @@ export type BookLifecycleEvent = EventEnvelope & {
      * Number of chapters completed
      */
     chapters_completed: number;
+    origin?: ReadingOrigin2;
   };
   [k: string]: unknown;
 };
+/**
+ * Optional. The first-touch origin stored for this book on the device: the slug from the link that first opened the book, kept for at most 90 days and forgotten on opt-out (spec 5.6). Absent when none was stored, it expired, or the reader opted out. Never a URL, referrer or free text.
+ */
+export type ReadingOrigin2 = string;
 /**
  * User interactions with content (highlights, annotations, etc.)
  */
@@ -312,7 +327,7 @@ export type AccessGateEvent = EventEnvelope & {
 };
 
 /**
- * A batch of 1 to 100 events: the five session events (heartbeat, chapter_transition, book_lifecycle, interaction, app_lifecycle) and the six reading events (reread, shared_entry, companion_open, recap_view, spoiler_warning, access_gate).
+ * A batch of 1 to 100 events: the five session events (heartbeat, chapter_transition, book_lifecycle, interaction, app_lifecycle) and the six reading events (reread, shared_entry, companion_open, recap_view, spoiler_warning, access_gate). The three progress events (heartbeat, chapter_transition, book_lifecycle) may carry an optional `origin` (spec 5.6).
  */
 export interface EventBatch {
   /**
