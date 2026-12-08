@@ -283,6 +283,8 @@ While the stored origin is live, the reader attaches it as the optional `origin`
 
 The payloads are closed and the field is optional, so an event without `origin` is valid and an older reader that never sends it keeps working. An absent origin means the reader had no live origin for that book: no first touch, expired, opted out, or a reader that predates the field. A consumer MUST NOT infer one from anything else.
 
+Adding the field adds no identifier: not a reader id, a session id, a referrer, a share token, a sharer or a channel. The three events keep the pseudonymous envelope they already use, and the same origin is shared by every reader who arrives through the same link. A reader that wants a fully anonymous event has `shared_entry`, which never carries an origin.
+
 The origin is not attached to `interaction`, `app_lifecycle`, `reread`, `companion_open`, `recap_view`, `spoiler_warning` or `access_gate`. Those events answer what a reader does in a session or at a surface, not how far they got through a book; keeping the origin off them avoids turning a campaign label into a per-reader trace. `shared_entry` keeps its anonymous envelope and never carries an origin. A sale is counted at checkout (section 5.6.6), not through `access_gate`.
 
 The field is not a join key. Ingestion MUST NOT use `origin` to join two events of one reader or to rebuild a reader's path; it groups events by origin and counts them. The identified envelope's `reader_id` and `session_id` keep their rule from section 5.1: they count distinct readers against the threshold and deduplicate, and are never shown.
