@@ -13,7 +13,7 @@ on:
       - "README.md"
       - "CHANGELOG.md"
 
-# The runners are few, so only the newest run of a pull request or of main is worth finishing. A new push to a pull request
+# Only the newest run of a pull request or of main is worth finishing. A new push to a pull request
 # cancels its previous run, closing or merging it cancels its last one, and a new push to main cancels the run of the commit
 # before it.
 concurrency:
@@ -23,17 +23,18 @@ concurrency:
 jobs:
   test:
     if: github.event.action != 'closed'
-    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","home-ci-bm"]') }}
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         # The package must import with plain Node ESM on every maintained Node line (scripts/smoke-node-esm.mjs).
         node-version: ['20', '22', '24']
     steps:
       - uses: actions/checkout@v4
-      # No cache: npm here. The self-hosted runners keep ~/.npm between jobs, and restoring GitHub's copy of it is slower.
+      # GitHub-hosted runners start clean, so npm's cache is restored from GitHub.
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
+          cache: npm
       - run: npm ci
       - run: npm run build
       - name: Committed dist/ matches the build
